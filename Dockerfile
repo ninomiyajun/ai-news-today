@@ -5,7 +5,7 @@
 # - build の context からファイルを読まない（context からの COPY、ADD、from の無い RUN --mount=type=bind を書かない）。
 #   ソースは compose.override.yaml の bind か、エージェントの実行環境が重ねる作業場所から入る。
 # - 先頭の syntax の指示は書かない（build の frontend に外部のイメージを使わせないため）。
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS base
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS base
 
 FROM base AS dev
 # git は、検査のスクリプト（秘匿値の検査など）が使う。node_modules と .next は名前付き volume の置き場で、空の volume が
