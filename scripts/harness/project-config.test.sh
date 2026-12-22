@@ -210,21 +210,34 @@ record "設定: .claude/settings.json と .codex/hooks.json が、決めた形�
 record "設定: .codex/config.toml を置いていない" "$([ ! -e "$ROOT/.codex/config.toml" ] && echo 0 || echo 1)" ".codex/config.toml があります（docs/adr/0005-early-notify-hooks.md で、置かないと決めた）"
 
 # --- 試験のつなぎ（package.json の test:harness） ---
-# scripts/harness/ の直下の *.test.sh と *.test.mjs が、すべて test:harness に書かれていること。checks.d/ の下の試験は、写しの
-# scripts/harness/check-docs.test.sh が最後に順に流すので除く。update で新しく作られた写しの試験をつなぎ忘れないため
-# （docs/adr/0007-harness-engine-copies.md の「更新のたびに行うこと」）
+# scripts/harness/ の直下の *.test.sh と *.test.mjs のうち、写しでないもの（冒頭の 6 行に harness-copy の行が無いもの）と、
+# checks.d/ の下の試験を順に流す繰り返しが、test:harness に書かれていること。このプロジェクトで書いた試験をつなぎ忘れないため。
+# 繰り返しは、途中の試験の失敗を伝える部分（|| exit 1）まで含めて照らす（無いと、後の試験が通ったときに前の失敗が隠れるため）。
+# 写しの試験は、写しを更新したときに update --apply が流すので、test:harness に書かれていれば不合格にする
+# （docs/adr/0007-harness-engine-copies.md の 2026-12-23 の追記）
 test_harness="$(node -e 'const p = require(process.argv[1]); process.stdout.write(String((p.scripts || {})["test:harness"] || ""))' "$ROOT/package.json" 2>&1 || true)"
 missing=""
+copied=""
 for t in "$ROOT"/scripts/harness/*.test.sh "$ROOT"/scripts/harness/*.test.mjs; do
   [ -e "$t" ] || continue
+  if awk 'NR > 6 { exit } /^(#|\/\/) harness-copy: / { f = 1; exit } END { exit !f }' "$t"; then
+    case "$test_harness" in *"$(basename "$t")"*) copied="${copied:+$copied、}scripts/harness/$(basename "$t")" ;; esac
+    continue
+  fi
   rel="scripts/harness/$(basename "$t")"
   case " $test_harness " in
     *" $rel "*) ;;
     *) missing="${missing:+$missing、}$rel" ;;
   esac
 done
-record "試験のつなぎ: scripts/harness/ の直下の試験が、すべて package.json の test:harness にある" "$([ -z "$missing" ] && echo 0 || echo 1)" \
-  "test:harness に無い試験: $missing（package.json の test:harness の末尾に「&& bash <パス>」か「&& node <パス>」で足す）"
+case " $test_harness " in
+  *' for t in scripts/harness/checks.d/*.test.sh; do [ -e "$t" ] || continue; env -u GITHUB_BASE_REF -u HARNESS_BASE_REF bash "$t" || exit 1; done '*) ;;
+  *) missing="${missing:+$missing、}scripts/harness/checks.d/*.test.sh の繰り返し（失敗を伝える「|| exit 1」まで、決めた形のもの）" ;;
+esac
+record "試験のつなぎ: scripts/harness/ の直下の写しでない試験と checks.d/ の試験が、すべて package.json の test:harness にある" "$([ -z "$missing" ] && echo 0 || echo 1)" \
+  "test:harness に無い試験: $missing（package.json の test:harness の、checks.d の繰り返しの前に「bash <パス> &&」か「node <パス> &&」で足す）"
+record "試験のつなぎ: 写しの試験が package.json の test:harness に無い" "$([ -z "$copied" ] && echo 0 || echo 1)" \
+  "test:harness にある写しの試験: $copied（写しを更新したときに update --apply が流すので、test:harness から外す）"
 
 total=$((passed + failed))
 if [ "$failed" -gt 0 ]; then

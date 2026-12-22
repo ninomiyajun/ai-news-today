@@ -18,7 +18,8 @@
 ## 判断
 
 - **走査の本体を `scripts/harness/drift-scan.sh` に置き、ワークフロー `.github/workflows/drift-scan.yml` は呼ぶだけにする。**
-  手元でも `npm run scan:drift -- --out <置き場>` で同じ走査ができ、試験（`scripts/harness/drift-scan.test.sh`。`npm run test:harness`）で守れる。
+  手元でも `npm run scan:drift -- --out <置き場>` で同じ走査ができ、試験（`scripts/harness/drift-scan.test.sh`。`npm run test:harness`。2026-12-23 に
+  `test:harness` から外した。理由は [0007](0007-harness-engine-copies.md) の追記）で守れる。
   段の一覧は `package.json` の `check` から読み、走査とワークフローには持たない。
 - **走査の項目は 5 つにする。** 項目と、要対応にする条件は次のとおり。報告の各行に決まった形の行の識別子
   （`1/<段>`、`2/<文書>`、`3/<TD-n>`、`4/領域:<領域>`・`4/層:<層>`・`4/表`、`5/<項目>`）を付け、報告そのものに書式の説明を書く。

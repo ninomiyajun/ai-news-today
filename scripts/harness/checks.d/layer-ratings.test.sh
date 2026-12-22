@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 追加の検査 layer-ratings.sh（層の評価の上限）の試験。文書の検査の試験（scripts/harness/check-docs.test.sh）が最後に流す。
+# 追加の検査 layer-ratings.sh（層の評価の上限）の試験。npm run test:harness が流す。
 # 単独では次で動かす: bash scripts/harness/checks.d/layer-ratings.test.sh
 #
 # 受け持てない形（レビューで人が確かめる）:
