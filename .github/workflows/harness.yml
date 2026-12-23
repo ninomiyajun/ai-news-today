@@ -64,7 +64,9 @@ jobs:
         run: npm run test
       - name: check-docs
         run: npm run check:docs
-      - name: test-harness（文書の検査、早期通知、lint の規則、依存の規則、定期の走査、段の読み取り、検査の由来の記録、このプロジェクトの設定、開発環境の定義の検査の試験）
+      # scripts/harness/ の写しの試験（check-docs.test.sh など）は流さない（写しを更新したときに、更新の道具
+      # harness-copies.sh の update --apply が流す）。写しの中身が変わっていないことは、上の check-docs の検査 13 が確かめる
+      - name: test-harness（このプロジェクトで書いた検査の試験。lint の規則、依存の規則、検査の由来の記録、このプロジェクトの設定、追加の検査）
         run: npm run test:harness
       - name: check-arch
         run: npm run check:arch

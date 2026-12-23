@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 追加の検査 network-names.sh（通信の名前の一覧）の試験。文書の検査の試験（scripts/harness/check-docs.test.sh）が最後に流す。
+# 追加の検査 network-names.sh（通信の名前の一覧）の試験。npm run test:harness が流す。
 # 単独では次で動かす: bash scripts/harness/checks.d/network-names.test.sh
 #
 # 読み取りの前提と、受け持てない形:

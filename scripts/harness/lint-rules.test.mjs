@@ -1,5 +1,5 @@
 // ESLint の規則（eslint.config.mjs）が、区画（files ごとの設定）ごとに実際に働いていることを確かめる試験。
-// 手元と CI で同じコマンドを使う: npm run test:harness（check-docs.test.sh と notify.test.sh の後に動く）
+// 手元と CI で同じコマンドを使う: npm run test:harness（最初に動く）
 //
 // 確かめること: ARCHITECTURE.md の不変条件 1、2、5 に当たる規則（通信のための大域の名前、現在時刻、通信のための
 // モジュールの import・require()・import()、next/script の import・require()・import()、JSX の script 要素）について、

@@ -43,7 +43,7 @@
 - **CI のひな形の差を手で見る。** 2 つのひな形の置き先にファイルが無いので、`update` はひな形の差を知らせない。更新のたびに、
   規約のリポジトリで次を流して 2 つのひな形の差を見て、`harness.yml` に取り込むかを決める:
   `git -C ~/.agent-rules diff <前の版の印> <新しい版の印> -- home/agents/skills/project-harness-init/assets/ci-harness.yml home/agents/skills/project-harness-init/assets/parts/node-secrets/assets/ci-secrets.yml`
-- **新しく作られた写しの試験をつなぐ。** 写しの試験（`*.test.sh`）は、`package.json` の `test:harness` に自動ではつながらない。
+- **新しく作られた写しの試験をつなぐ。**（2026-12-23 から行わない。下の同じ日付の追記）写しの試験（`*.test.sh`）は、`package.json` の `test:harness` に自動ではつながらない。
   `update` の出力の「作る」の行に試験があれば、同じ変更で `test:harness` に足す。
 - **検査の名前の括弧書きを直す。** 規約の側で本体の検査が増えて `bash scripts/harness/check-docs.sh --print checks` の名前が
   増えたら、`AGENTS.md` の検査のコマンドの表の文書の行と、`docs/QUALITY_SCORE.md` の目標「文書が実物と合っている」の
@@ -106,3 +106,24 @@ Codex のフックの確かめの範囲は、規約の版 rules-2026.11.10-1 へ
   では、確かめが 20 秒の上限を超え、通知が出ないことがある（そのときも、書き換えられた写しが動くことにはならない）。
 - 信頼できない変更の作業ツリーで会話を始めない、という 0005 の決まりは変わらない。フックの設定そのものが作業ツリーにあるため、
   この確かめだけでは、起動元が信頼できない変更の作業ツリーである場合を防げない。
+
+## 追記（2026-12-23。写しの試験を普段の検査から外す）
+
+写しの試験（冒頭に `harness-copy` の行がある `*.test.sh`）を、`npm run test:harness`（`npm run check` と CI が流す）から外した。
+上の「判断」のうち `checks.d/` の試験を `check-docs.test.sh` が最後に流す点と、「更新のたびに行うこと」の「新しく作られた写しの試験を
+つなぐ」は、次のとおりに変わった。上の項目は決めた時点の記録として残す。
+
+- **理由。** 写しの試験は規約の正本と同じ中身で、正本の側の受入試験が流している。写しの中身が変わっていないこと
+  （冒頭の SHA-256 と合うこと）は、文書の検査（写しの中身）が確かめるので、写しが変わっていないのに毎回流しても、新しく
+  分かることがほとんど無い。正本の版との照合は、規約のリポジトリの `harness-copies.sh verify` が行う。
+- **写しの試験のファイルは置いたままにする。** 写しを更新したときに、`harness-copies.sh` の `update --apply` が流すためである
+  （`check-compose.test.sh` は依存の `yaml` のパッケージを使うので、`--run-tool node-compose` も付けたときだけ流れる）。
+  `update` で写しの試験が新しく作られても、`test:harness` に足さない。
+- **`test:harness` が流すのは、このプロジェクトで書いた試験だけにする。** `scripts/harness/` の直下の写しでない試験と、
+  `scripts/harness/checks.d/*.test.sh` で、後者は `test:harness` が直接流す。つなぎ忘れは `scripts/harness/project-config.test.sh` が
+  確かめる。
+- **限界。** `check-compose.test.sh` は、実物の `compose.yaml` を `compose.override.yaml` なしで検査に通す場合も持つ。
+  `npm run check:compose` はこの場合を確かめないので、`compose.yaml` を変えたときは `check-compose.test.sh` を手で流す。
+  `check-docs.test.sh` は、実物の `scripts/harness/harness.conf`・`docs/PLANS.md`・`docs/product-specs/README.md`・
+  `docs/PRODUCT_SENSE.md` を見本に使うので、これらを変えたときも手で流す。
+  `notify.test.sh` が確かめる実物のフックの設定の形は、`project-config.test.sh` がひな形との一致で確かめる。

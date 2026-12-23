@@ -19,7 +19,7 @@
 | 層の依存の向きが `ARCHITECTURE.md` のとおり | 違反の件数（0 を保つ） | `npm run check:arch` | `check:arch` |
 | 外部と時刻を差し替えて試験できる | `src/ports/` の外での、通信のための大域の名前（`fetch` など）と現在時刻の使用と、通信のためのモジュール（`http`、`https`、`net` など。`ARCHITECTURE.md` の不変条件 2）の import（0 を保つ） | `npm run lint`（規則は `eslint.config.mjs`） | `lint` |
 | 秘匿値がリポジトリに無い | 検出の件数（0 を保つ） | `npm run check:secrets`（作業ツリー）と `npm run check:secrets:push`（push する範囲の各コミットの中身。CI も同じ検査をする） | `check:secrets`, `check:secrets:push` |
-| 文書が実物と合っている | 文書の検査の不整合（必須のファイル、`CLAUDE.md`、地図、リンク、目録、行数、`ARCHITECTURE.md` に書いたパス、計画の必須の節、受け入れ確認の記録、製品の仕様の目録と状態、古い計画、検査の由来の記録、写しの中身、製品の機能の一覧、文書の検査の一覧、層の評価の上限、通信の名前の一覧）と、検査の試験の失敗（0 を保つ） | `npm run check:docs` と `npm run test:harness`（範囲は `AGENTS.md` の検査のコマンドの表） | `check:docs`, `test:harness` |
+| 文書が実物と合っている | 文書の検査の不整合（必須のファイル、`CLAUDE.md`、地図、リンク、目録、行数、`ARCHITECTURE.md` に書いたパス、計画の必須の節、受け入れ確認の記録、製品の仕様の目録と状態、古い計画、検査の由来の記録、写しの中身、製品の機能の一覧、文書の検査の一覧、層の評価の上限、通信の名前の一覧）と、このプロジェクトで書いた検査の試験の失敗（0 を保つ） | `npm run check:docs` と `npm run test:harness`（範囲は `AGENTS.md` の検査のコマンドの表） | `check:docs`, `test:harness` |
 | 整形・選別の振る舞いが試験で守られている | `src/curation/` と `src/services/` の試験が通る | `npm run test` | `test` |
 
 ## 現在の評価
@@ -54,7 +54,7 @@
 | 層の依存の向きが `ARCHITECTURE.md` のとおり | B | `check:arch` | `check:arch` が通り、違反は 0 件（48 モジュール、117 の依存）。検査そのものの試験（`test:harness` の中の 9 件）も通る。`templates/` と `src/` の間の、名前を変数で組み立てた import などは人が確かめる（決まり 1） | 2026-10-16 | c4b6083 |
 | 外部と時刻を差し替えて試験できる | B | `lint` | `lint` が通り、規則が区画ごとに働くことの試験（`test:harness` の中の 15 件）も通る。別名を経由した書き方は ESLint では止められず、人が確かめる（決まり 2） | 2026-10-16 | c4b6083 |
 | 秘匿値がリポジトリに無い | A | `check:secrets`, `check:secrets:push` | `check:secrets` が作業ツリーのファイル（secretlint で 106 件、単純な内容検査で 2 件）を調べ、秘匿値は 0 件だった。`check:secrets:push` は `npm run check` に含まれないので、この評価では実行していないが、CI が push のたびに変更の範囲の各コミットを調べ、評価したコミットの CI は成功した | 2026-10-16 | c4b6083 |
-| 文書が実物と合っている | B | `check:docs`, `test:harness` | `check:docs` が通り、文書の検査の試験（`test:harness` の中の 115 件）も通る。文書の記述がコードの中身と合っているかは機械的な検査の範囲外で、人が文書を点検して確かめる | 2026-10-16 | c4b6083 |
+| 文書が実物と合っている | B | `check:docs`, `test:harness` | `check:docs` が通り、文書の検査の試験（`test:harness` の中の 115 件。評価したコミットの時点。その後、写しの試験は `test:harness` から外した）も通る。文書の記述がコードの中身と合っているかは機械的な検査の範囲外で、人が文書を点検して確かめる | 2026-10-16 | c4b6083 |
 | 整形・選別の振る舞いが試験で守られている | A | `test` | `test` が通る（18 ファイル、144 件）。`src/curation/` の 4 つと `src/services/` の 4 つの実装のファイルに、それぞれ試験のファイルがある。試験の網羅の度合いは測っていない | 2026-10-16 | c4b6083 |
 
 ### 表 2 層ごと
